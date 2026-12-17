@@ -64,6 +64,16 @@ compatibility and presentation. See the [plugin packaging documentation](https:/
   tools
 - `/pd:spend` — after-the-fact cost report for a session: tokens and dollars per agent
 - `/pd:ask` — roll up everything a session is waiting on the user to answer, readable cold
+- `/pd:catch-up` — say "catch up" in an old thread: checks the work against live GitHub and
+  the default branch, then either closes obsolete work, clears its worktree (itself, or via T3 Code's cleanup when that is on) and settles the thread, or rebases it
+  and summarizes where it stands in 15 seconds. Adapted from
+  [t3dotgg/tstack](https://github.com/t3dotgg/tstack)
+- `pd:leaving-pr-comments` — automatic: the format for GitHub comments an agent posts on
+  your behalf. Used by `catch-up`; also from tstack
+- `pd:capabilities` — lookup table of how to do harness things per environment (thread or
+  session id, PR create/link/watch, settling a thread, worktrees, other models), so sessions
+  stop rediscovering them. One file per environment; say "update capabilities" inside an
+  environment to refresh its file from the tools that session actually has
 - `/pd:create-issue` — draft and submit a GitHub issue; a project can add its own label
   and body conventions in `.claude/create-issue.md`
 - `/pd:context-cleanup` — audit and restructure a project's CLAUDE.md, `.claude/`, memory
