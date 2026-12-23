@@ -43,7 +43,7 @@ invokes this one. When the user has asked for it and the deliverable is pushed a
 is ready for review:
 
 1. Spawn the steward with `create_session` (Claude Code Remote tools):
-   - `model`: the current sonnet (e.g. `claude-sonnet-5`): classify-and-dispatch needs no
+   - `model`: the current sonnet (e.g. `claude-sonnet-5-6`): classify-and-dispatch needs no
      judgement; the judgement lives in the round worker.
    - `title`: `steward: <owner>/<repo>#<N>` · `tags`: `["steward"]`.
    - `source_url` / `source_revision`: the repo and the PR's branch. Mandatory: a child

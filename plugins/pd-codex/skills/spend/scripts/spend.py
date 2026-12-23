@@ -16,18 +16,19 @@ from typing import Any, Iterable
 
 
 # Standard API prices in USD per million tokens: input, cached input, output.
-# Verified 2026-09-23 against:
+# Verified 2026-12-23 against:
 # https://developers.openai.com/api/docs/pricing
-# https://developers.openai.com/api/docs/models/compare
-# GPT-6.1 Sol verified 2026-09-30 against:
-# https://developers.openai.com/api/docs/models/gpt-6.1-sol
-PRICE_AS_OF = "2026-09-23 (GPT-6.1 Sol: 2026-09-30)"
+PRICE_AS_OF = "2026-12-23"
 PRICES: dict[str, tuple[Decimal, Decimal, Decimal]] = {
+    "gpt-6.3-astra": (Decimal("8"), Decimal("0.4"), Decimal("40")),
+    "gpt-6.2-astra": (Decimal("8"), Decimal("0.4"), Decimal("40")),
     "gpt-6-astra": (Decimal("10"), Decimal("1"), Decimal("50")),
+    "gpt-6.2-sol": (Decimal("2"), Decimal("0.1"), Decimal("10")),
     "gpt-6.1-sol": (Decimal("2"), Decimal("0.1"), Decimal("10")),
     "gpt-6-sol": (Decimal("2"), Decimal("0.2"), Decimal("10")),
+    "gpt-6.1-terra": (Decimal("1"), Decimal("0.05"), Decimal("5")),
     "gpt-6-luna": (Decimal("0.1"), Decimal("0.01"), Decimal("0.5")),
-    "gpt-5.6-sol": (Decimal("4"), Decimal("0.4"), Decimal("20")),
+    "gpt-5.6-sol": (Decimal("5"), Decimal("0.5"), Decimal("30")),
     "gpt-5.6-terra": (Decimal("2"), Decimal("0.2"), Decimal("12")),
     "gpt-5.6-luna": (Decimal("0.2"), Decimal("0.02"), Decimal("1.2")),
 }

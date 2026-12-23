@@ -24,10 +24,10 @@ Use the orch skill from pd-codex to implement this feature. Keep architecture
 and final review in the main thread; delegate bounded work to cheaper workers.
 ```
 
-Use a capable main model, such as GPT-6 Astra. The bundled routing preferences
-are GPT-6 Sol at medium reasoning for implementation, GPT-6 Luna at low reasoning
-for mechanical work, and GPT-6 Astra for difficult judgment. GPT-5.6 Luna,
-Terra, and Sol are fallback options when a preferred worker is unavailable. The
+Use a capable main model, such as GPT-6.3 Astra. The bundled routing preferences
+are GPT-6.2 Sol at medium reasoning for implementation, GPT-6 Luna at low reasoning
+for mechanical work, GPT-6.1 Terra for visual work, and GPT-6.3 Astra for difficult
+judgment. Earlier models are fallbacks when a preferred worker is unavailable. The
 skill explicitly selects worker models; it does not require changes to your
 global Codex configuration.
 You can override those preferences in your request. Available models and native

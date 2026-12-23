@@ -10,7 +10,7 @@ usually the most expensive model there is. So every spawn names its tier.
 
 | Model | Use for |
 |-------|---------|
-| haiku | Bounded, well-specified work where a miss is cheap to catch: scouting ("where is X", inventories), lookups, renames and known-pattern edits across files, run-a-command-and-classify, verification runs, small single-file fixes with a check. Weak at long agentic coding — Terminal-Bench 39% vs sonnet's 71% (launch, 2026-10) — so not for multi-file features or debugging without a repro. |
+| haiku | Bounded, well-specified work where a miss is cheap to catch: scouting ("where is X", inventories), lookups, renames and known-pattern edits across files, run-a-command-and-classify, verification runs, small single-file fixes with a check. Weak at long agentic coding — Terminal-Bench 39% vs Sonnet 5.5's 71% (launch, 2026-10) — so not for multi-file features or debugging without a repro. |
 | sonnet | Most real work: multi-file features and fixes, tests, debugging with a clear repro, docs, research |
 | opus | Judgment where a wrong call is expensive: design, deletion decisions, security, subtle root-cause, adversarial review |
 | fable | Rare. One hard, self-contained question where extra thought changes the answer and opus-high fell short or plainly would. Hand it a distilled input (a findings file or the specific excerpt, never "go read the repo") because every token it reads is billed at the top rate. It returns an answer, not a build. |
@@ -21,9 +21,9 @@ usually the most expensive model there is. So every spawn names its tier.
 | medium | Default: the worker has to work out how |
 | high | Ambiguous, subtle, or a review where a miss is costly. **The ceiling.** |
 
-**Never above `high`.** Every model takes `xhigh` and `max`, and Claude Code's own default is
-`xhigh`, but nothing here uses them: not workers, not the orchestrating session itself (set it
-with `/effort high` or lower before a run). The gains above `high` are uneven and the tokens are
+**Never above `high`.** Every model takes `xhigh` and `max`, but nothing here uses them: not
+workers, not the orchestrating session itself (Claude Code defaults to `medium`; if the session
+was raised, set `/effort high` or lower before a run). The gains above `high` are uneven and the tokens are
 not, so a task that `high` can't do escalates to the next *model* at `high`, never to a higher
 effort on the same one. If a spawn would inherit `xhigh`/`max`, name the effort explicitly.
 
@@ -35,24 +35,28 @@ The levels aren't equivalent across models (haiku-high is still haiku). Per-mode
   jobs (lookups, classify, apply-this-exact-edit). `medium` roughly halves the early stopping and
   is the floor for anything with a check in it, including verification runs. `high` for strict
   instruction following and longer haiku tasks. Past haiku-high, move to sonnet.
-- **sonnet** (Sonnet 5.5). `medium` for well-specified agentic work, `high` for harder or longer
-  tasks. Its `medium` is a real step down from `high` (recalibrated from Sonnet 5).
-- **opus** (Opus 5.5). API default is `medium` (one below the old Opus 5 default), so the agents
-  pin it explicitly. `high` for the judgment calls it's routed here for.
+- **sonnet** (Sonnet 5.6, 2026-12). Start at `medium`, now also the API default (5.5's was
+  `high`); `high` when `medium` isn't enough. `low` checks its own work less, so keep it for
+  exact-instruction jobs. Levels are recalibrated from 5.5.
+- **opus** (Opus 5.6, 2026-12). Start at `medium`, the API default; `high` for the judgment calls
+  it's routed here for. Levels don't produce the same amount of thinking as on 5.5.
 - **fable** (Fable 5.2, 2026-11). `high` only, by design. Anthropic's own guidance for 5.2 is to
   start at `high` because gains above it are uneven, which is also this file's ceiling. Effort
   barely changes its reply length; ask for a short answer in the brief.
 
+The agents pin aliases, not versions. `opus` and `sonnet` mean 5.6 only from Claude Code 2.1.354;
+older clients run 5.5 at the same prices. `/spend` shows which model actually ran.
+
 ## Price per model
 
-API list prices, $/MTok (checked 2026-11-11; `/spend` carries the same table):
+API list prices, $/MTok (checked 2026-12-23; `/spend` carries the same table):
 
 | Model | Input | Output | Cache read | vs sonnet |
 |-------|-------|--------|------------|-----------|
 | haiku (Haiku 5.5, prompt ≤100k) | 0.10 | 0.50 | 0.01 | 1/20 |
 | haiku (Haiku 5.5, prompt >100k) | 0.50 | 2.50 | 0.05 | 1/4 |
-| sonnet (Sonnet 5.5) | 2 | 10 | 0.10 | 1× |
-| opus (Opus 5.5) | 4 | 20 | 0.20 | 2× |
+| sonnet (Sonnet 5.6) | 2 | 10 | 0.10 | 1× |
+| opus (Opus 5.6) | 4 | 20 | 0.20 | 2× |
 | fable (Fable 5.2) | 8 | 40 | 0.20 | 4× |
 
 Fable 5.2 is cheaper than 5.1 ($10/$50) but still twice opus, and it thinks longer per turn,

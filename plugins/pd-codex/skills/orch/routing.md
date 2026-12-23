@@ -5,10 +5,11 @@ Choose a model for the judgment the task requires and a reasoning effort for its
 | Model | Default effort | Route here |
 | --- | --- | --- |
 | `gpt-6-luna` | low | Straightforward searches, inventories, log summaries, mechanical edits with exact instructions, and command-based checks |
-| `gpt-6-sol` | medium | Bounded implementation, investigation, debugging, tests, documentation, and most repository work |
-| `gpt-6-astra` | high | Difficult architecture, subtle root-cause analysis, security-sensitive judgment, integration decisions, and adversarial review |
+| `gpt-6.2-sol` | medium | Bounded implementation, investigation, debugging, tests, documentation, and most repository work |
+| `gpt-6.1-terra` | medium | Visual work: reading screenshots, drawings, and images, and computer use |
+| `gpt-6.3-astra` | high | Difficult architecture, subtle root-cause analysis, security-sensitive judgment, integration decisions, and adversarial review |
 
-When a preferred GPT-6 worker is unavailable, choose by task and available models: `gpt-5.6-luna` at low effort for mechanical work, `gpt-5.6-terra` at medium effort for routine bounded work, or `gpt-5.6-sol` at medium effort when that work needs stronger coding judgment. For difficult work, keep the primary Astra agent responsible for the decision; use an available strong worker only if a separate investigation is useful. These are fallback routes, not claims that models in different families perform identically.
+When a preferred worker is unavailable, use the previous one in its line at the same effort: `gpt-5.6-luna` for mechanical work, `gpt-6.1-sol` for bounded work, or `gpt-6.2-astra` for difficult judgment; send visual work to `gpt-6.2-sol`. For difficult work with no Astra worker available, keep the primary agent responsible for the decision; use an available strong worker only if a separate investigation is useful. These are fallback routes, not claims that models in different families perform identically.
 
 Use low effort when the brief fully specifies the action, medium when the worker must determine a bounded approach, and high or above only when ambiguity or the cost of a missed issue warrants it. The primary strong model retains planning, architecture, integration, and final review even when an Astra worker advises on a difficult question.
 

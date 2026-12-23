@@ -32,7 +32,7 @@ from pathlib import Path
 
 # $/MTok: fresh input, output, cache write, cache read (API list prices).
 # Re-check against https://www.anthropic.com/pricing if these look stale.
-AS_OF = "2026-11-11"
+AS_OF = "2026-12-23"
 RATES = {
     "fable-5-2": (8, 40, 10.00, 0.20),  # must precede plain "fable"
     "mythos-5-2": (8, 40, 10.00, 0.20),  # must precede plain "mythos"
@@ -40,8 +40,10 @@ RATES = {
     "mythos-5-1": (10, 50, 12.50, 0.25),
     "fable": (10, 50, 12.50, 1.00),
     "mythos": (10, 50, 12.50, 1.00),
+    "opus-5-6": (4, 20, 5.00, 0.20),  # must precede plain "opus"
     "opus-5-5": (4, 20, 5.00, 0.20),  # must precede plain "opus"
     "opus": (5, 25, 6.25, 0.50),
+    "sonnet-5-6": (2, 10, 2.50, 0.10),  # must precede "sonnet-5"
     "sonnet-5-5": (2, 10, 2.50, 0.10),  # must precede "sonnet-5"
     "sonnet-5": (2, 10, 2.50, 0.20),  # must precede plain "sonnet"
     "sonnet": (3, 15, 3.75, 0.30),

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pd-codex",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cost-conscious orchestration and per-agent session spend estimates for Codex.",
   "author": {
     "name": "Peter Drier"
