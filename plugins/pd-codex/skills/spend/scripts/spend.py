@@ -84,6 +84,7 @@ class Rollout:
     nickname: str
     buckets: dict[tuple[str, str], Bucket]
     malformed_lines: int = 0
+    title: str = ""
 
     @property
     def is_root(self) -> bool:
@@ -91,9 +92,9 @@ class Rollout:
 
     @property
     def label(self) -> str:
-        if self.is_root:
-            return "/root"
-        return self.agent_path or self.nickname or self.thread_id[:8]
+        if self.title or self.is_root:
+            return self.title or "main"
+        return self.agent_path.removeprefix("/root/") or self.nickname or self.thread_id[:8]
 
 
 def _nonnegative_int(value: Any) -> int:
@@ -136,7 +137,8 @@ def parse_rollout(path: Path) -> Rollout | None:
         if not isinstance(payload, dict):
             continue
         if row_type == "session_meta":
-            meta = payload
+            # A forked subagent's rollout replays its parent's session_meta after its own.
+            meta = meta or payload
         elif row_type == "turn_context":
             turn_id = str(payload.get("turn_id") or "unknown")
             model = str(payload.get("model") or "unknown")
@@ -264,6 +266,15 @@ def load_rollouts(sessions_dir: Path) -> list[Rollout]:
     return rollouts
 
 
+def load_thread_names(index_path: Path) -> dict[str, str]:
+    """Map thread IDs to their latest title; the index is optional."""
+    try:
+        rows = list(_iter_jsonl(index_path))
+    except OSError:
+        return {}
+    return {str(row["id"]): str(row["thread_name"]) for row in rows if row.get("id") and row.get("thread_name")}
+
+
 def select_root(rollouts: list[Rollout], selection: str | None, cwd: Path) -> Rollout:
     by_id = {rollout.thread_id: rollout for rollout in rollouts}
     selected: Rollout | None = None
@@ -339,6 +350,19 @@ def linked_tree(root: Rollout, rollouts: list[Rollout]) -> list[Rollout]:
     return result
 
 
+def drop_inherited_turns(tree: list[Rollout]) -> None:
+    """Count each turn once: forked subagents replay their parent's turns, without usage."""
+    seen: set[str] = set()
+    for agent in tree:
+        own: set[str] = set()
+        for key, bucket in list(agent.buckets.items()):
+            bucket.turns -= seen
+            own |= bucket.turns
+            if not bucket.turns and not bucket.usage.total_tokens:
+                del agent.buckets[key]
+        seen |= own - {"unknown"}
+
+
 def estimate_cost(model: str, usage: Usage) -> Decimal | None:
     rates = PRICES.get(model)
     if not rates:
@@ -398,14 +422,11 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
             ])
 
     headers = ["Agent", "Model", "Level", "Task turns", "Responses", "Est. cost", "Tokens", "In/cache/write/out", "Note"]
-    widths = [max(len(headers[i]), *(len(row[i]) for row in rows)) for i in range(len(headers))]
-    table = ["  ".join(headers[i].ljust(widths[i]) for i in range(len(headers)))]
-    table.append("  ".join("-" * width for width in widths))
-    table.extend("  ".join(row[i].ljust(widths[i]) for i in range(len(headers))) for row in rows)
+    table = [_table_row(headers), "|---|---|---|---:|---:|---:|---:|---:|---|"]
+    table.extend(_table_row(row) for row in rows)
 
     lines = [
-        f"Codex spend estimate - root {root.thread_id}",
-        f"Workspace: {root.cwd or '(unknown)'}",
+        f"Codex spend estimate for `{root.thread_id}` in `{root.cwd or '(unknown)'}`",
         "",
         *table,
         "",
@@ -421,6 +442,7 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
         "Cached input is priced separately; visible cache writes use 1.25x the input rate.",
         "Reasoning tokens are included in output_tokens and are not charged twice.",
         "The estimate omits tool fees, regional/processing adjustments, and long-context premiums.",
+        "Covers this thread and its Codex subagents; separate threads, including T3 Code delegated tasks, have their own reports.",
         "Usage records can arrive late, so an active session may be incomplete.",
     ]
     if fallbacks:
@@ -429,6 +451,10 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
         caveats.append(f"Ignored {malformed} malformed/incomplete JSONL line(s), possibly from an active writer.")
     lines.extend(["", "Caveats:", *(f"- {item}" for item in caveats)])
     return "\n".join(lines)
+
+
+def _table_row(cells: list[str]) -> str:
+    return "| " + " | ".join(" ".join(cell.split()).replace("|", "\\|") for cell in cells) + " |"
 
 
 def _compact_int(value: int) -> str:
@@ -505,7 +531,10 @@ def main(argv: list[str] | None = None) -> int:
         tree = [item for item in (parse_rollout(index.path) for index in tree_index) if item]
         if not tree:
             raise ValueError(f"selected session could not be read: {root_index.path}")
+        drop_inherited_turns(tree)
         root = tree[0]
+        name = load_thread_names(sessions_dir.parent / "session_index.jsonl").get(root.thread_id)
+        root.title = f"{name} (main)" if name else "main"
         report = render_report(root, tree)
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

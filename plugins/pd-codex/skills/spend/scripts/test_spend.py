@@ -49,6 +49,48 @@ class SpendResponseTests(unittest.TestCase):
         rollout = self.parse([self.records()[0]])
         self.assertIn("waiting", spend.render_report(rollout, [rollout]))
 
+    def test_every_agent_gets_its_own_named_row(self):
+        root = self.parse(self.records())
+        root.title = "Nightly | debt (main)"
+        tree = [root]
+        for name in ("review_cal9", "backdoor_reads"):
+            records = self.records()
+            records[0]["payload"] = {
+                "id": name, "parent_thread_id": "root", "agent_path": f"/root/{name}"}
+            tree.append(self.parse(records))
+        report = spend.render_report(root, tree)
+        self.assertIn("| Agent | Model | Level |", report)
+        self.assertIn("| Nightly \\| debt (main) | gpt-6.1-sol | medium |", report)
+        self.assertIn("| review_cal9 | gpt-6.1-sol | medium |", report)
+        self.assertIn("| backdoor_reads | gpt-6.1-sol | medium |", report)
+
+    def test_forked_subagent_keeps_its_own_name_and_turns(self):
+        root = self.parse(self.records())
+        fork = self.parse([
+            {"type": "session_meta", "payload": {
+                "id": "child", "parent_thread_id": "root", "forked_from_id": "root",
+                "agent_path": "/root/review_cal9"}},
+            *self.records(),
+            {"type": "event_msg", "payload": {"type": "task_complete", "turn_id": "task"}},
+            {"type": "turn_context", "payload": {
+                "turn_id": "own", "model": "gpt-6-luna", "effort": "medium"}},
+            {"type": "token_usage_record", "payload": {
+                "turn_id": "own", "usage": {"input_tokens": 100}}},
+        ])
+        spend.drop_inherited_turns([root, fork])
+        self.assertEqual(fork.label, "review_cal9")
+        self.assertEqual([(b.model, b.turns) for b in fork.buckets.values()],
+                         [("gpt-6-luna", {"own"})])
+        self.assertEqual([b.turns for b in root.buckets.values()], [{"task"}])
+
+    def test_thread_names_use_latest_title_and_tolerate_missing_index(self):
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory) / "session_index.jsonl"
+            self.assertEqual(spend.load_thread_names(index), {})
+            index.write_text("\n".join(json.dumps({"id": "root", "thread_name": name})
+                                       for name in ("first prompt", "Nightly debt")))
+            self.assertEqual(spend.load_thread_names(index), {"root": "Nightly debt"})
+
 
 if __name__ == "__main__":
     unittest.main()
