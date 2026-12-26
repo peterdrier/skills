@@ -35,6 +35,7 @@ class SpendResponseTests(unittest.TestCase):
         report = spend.render_report(rollout, [rollout])
         self.assertIn("Task turns", report)
         self.assertIn("Responses: 100", report)
+        self.assertTrue(report.endswith("Estimated priced total: $0.0300"))
 
     def test_cumulative_fallback_does_not_invent_response_count(self):
         records = self.records()
