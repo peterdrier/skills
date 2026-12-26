@@ -435,21 +435,8 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
     ]
     if unpriced:
         lines.append("Unpriced models (excluded from total): " + ", ".join(sorted(unpriced)))
-    caveats = [
-        "Task turns are outer agent tasks; each can contain many model responses and tool calls.",
-        "Responses count per-response usage records; costs sum those records independently of task-turn count.",
-        f"API-equivalent estimate using Standard list rates checked {PRICE_AS_OF}; rates can change and subscription billing may differ.",
-        "Cached input is priced separately; visible cache writes use 1.25x the input rate.",
-        "Reasoning tokens are included in output_tokens and are not charged twice.",
-        "The estimate omits tool fees, regional/processing adjustments, and long-context premiums.",
-        "Covers this thread and its Codex subagents; separate threads, including T3 Code delegated tasks, have their own reports.",
-        "Usage records can arrive late, so an active session may be incomplete.",
-    ]
-    if fallbacks:
-        caveats.append(f"{fallbacks} row(s) used final cumulative token_count because per-response records were absent.")
     if malformed:
-        caveats.append(f"Ignored {malformed} malformed/incomplete JSONL line(s), possibly from an active writer.")
-    lines.extend(["", "Caveats:", *(f"- {item}" for item in caveats)])
+        lines.append(f"Unreadable records skipped: {malformed}.")
     return "\n".join(lines)
 
 
