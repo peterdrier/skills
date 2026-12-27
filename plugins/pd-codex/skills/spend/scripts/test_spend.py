@@ -45,6 +45,7 @@ class SpendResponseTests(unittest.TestCase):
         report = spend.render_report(rollout, [rollout])
         self.assertIn("unknown", report)
         self.assertIn("Responses: 0 (recorded only)", report)
+        self.assertIn("Final cumulative `token_count`", report)
 
     def test_agent_without_usage_renders_waiting_row(self):
         rollout = self.parse([self.records()[0]])

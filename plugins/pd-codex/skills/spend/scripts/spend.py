@@ -401,7 +401,7 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
             else:
                 total_cost += cost
                 cost_text = f"${cost:.4f}"
-            note = "fallback" if bucket.fallback else ""
+            note = "Final cumulative `token_count`" if bucket.fallback else ""
             if bucket.fallback:
                 fallbacks += 1
             rows.append([
