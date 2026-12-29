@@ -390,7 +390,7 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
     for agent in tree:
         malformed += agent.malformed_lines
         if not agent.buckets:
-            rows.append([agent.label, "unknown", "unknown", "0", "0", "$0.0000", "0", "0/0/0/0", "waiting"])
+            rows.append([agent.label, "unknown", "unknown", "0", "0", "$0.00", "0", "0/0/0/0", "waiting"])
             continue
         for bucket in agent.buckets.values():
             total_usage.add(bucket.usage)
@@ -400,7 +400,7 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
                 cost_text = "unpriced"
             else:
                 total_cost += cost
-                cost_text = f"${cost:.4f}"
+                cost_text = f"${cost:.2f}"
             note = "Final cumulative `token_count`" if bucket.fallback else ""
             if bucket.fallback:
                 fallbacks += 1
@@ -431,7 +431,7 @@ def render_report(root: Rollout, tree: list[Rollout]) -> str:
         *table,
         "",
         f"Agents: {len(tree)}    Responses: {sum(bucket.responses for agent in tree for bucket in agent.buckets.values())}"
-        f"{' (recorded only)' if fallbacks else ''}    Tokens: {_compact_int(total_usage.total_tokens)}    Estimated priced total: ${total_cost:.4f}",
+        f"{' (recorded only)' if fallbacks else ''}    Tokens: {_compact_int(total_usage.total_tokens)}    Estimated priced total: ${total_cost:.2f}",
     ]
     if unpriced:
         lines.append("Unpriced models (excluded from total): " + ", ".join(sorted(unpriced)))

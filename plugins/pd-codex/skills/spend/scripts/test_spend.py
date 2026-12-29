@@ -35,7 +35,8 @@ class SpendResponseTests(unittest.TestCase):
         report = spend.render_report(rollout, [rollout])
         self.assertIn("Task turns", report)
         self.assertIn("Responses: 100", report)
-        self.assertTrue(report.endswith("Estimated priced total: $0.0300"))
+        self.assertIn("| $0.03 |", report)
+        self.assertTrue(report.endswith("Estimated priced total: $0.03"))
 
     def test_cumulative_fallback_does_not_invent_response_count(self):
         records = self.records()
@@ -49,7 +50,8 @@ class SpendResponseTests(unittest.TestCase):
 
     def test_agent_without_usage_renders_waiting_row(self):
         rollout = self.parse([self.records()[0]])
-        self.assertIn("waiting", spend.render_report(rollout, [rollout]))
+        self.assertIn("| $0.00 | 0 | 0/0/0/0 | waiting |",
+                      spend.render_report(rollout, [rollout]))
 
     def test_every_agent_gets_its_own_named_row(self):
         root = self.parse(self.records())
